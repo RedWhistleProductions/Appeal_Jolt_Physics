@@ -1,0 +1,67 @@
+// Android-compatible finite Jolt physics smoke; use the regular Appeal interpreter.
+Print "PHYSICS_SMOKE_START"
+Add_Dynamic_Module Physics Appeal_Jolt_Physics
+Physics Set_Gravity 0 -9.8 0
+Physics Use Floor Default
+Physics Set_Box_3D Floor 20 1 20
+Physics Set_Body_Type Floor Static
+Physics Set_Position Floor 0 -0.5 0
+Physics Set Floor Friction 0
+Physics Use Wall Default
+Physics Set_Box_3D Wall 1 4 10
+Physics Set_Body_Type Wall Static
+Physics Set_Position Wall 3.5 2 0
+Physics Use Actor Default
+Physics Set_Capsule Actor 0.27 1.8
+Physics Set_Position Actor 0 3 0
+Physics Set Actor Friction 0
+Physics Set Actor Bullet 1
+Set_Var Frame 0
+Loop While Var Frame < 120
+{
+    Physics Step 0.016666667
+    Set_Var Frame (Add Var Frame 1)
+}
+Set_Var RestY (Physics Get Actor Position_Y)
+Print "PHYSICS_REST_Y"
+Print Var RestY
+If Var RestY < 0.8 { Print "PHYSICS_FLOOR_FAIL" Done }
+If Var RestY > 1.0 { Print "PHYSICS_FLOOR_FAIL" Done }
+If (Physics Get Actor Grounded) != 1 { Print "PHYSICS_GROUND_FAIL" Done }
+If (Physics Touching Actor Floor) != 1 { Print "PHYSICS_CONTACT_FAIL" Done }
+Print "PHYSICS_GRAVITY_CONTACT_PASS"
+Physics Set_Velocity Actor 0 5.8 0
+Set_Var Frame 0
+Set_Var Peak Var RestY
+Loop While Var Frame < 120
+{
+    Physics Step 0.016666667
+    Set_Var Y (Physics Get Actor Position_Y)
+    If Var Y > Var Peak { Set_Var Peak Var Y }
+    Set_Var Frame (Add Var Frame 1)
+}
+Print "PHYSICS_JUMP_PEAK"
+Print Var Peak
+If Var Peak < 2.1 { Print "PHYSICS_JUMP_FAIL" Done }
+If Var Peak > 3.0 { Print "PHYSICS_JUMP_FAIL" Done }
+If (Physics Get Actor Grounded) != 1 { Print "PHYSICS_LANDING_FAIL" Done }
+Print "PHYSICS_JUMP_LANDING_PASS"
+Set_Var Frame 0
+Loop While Var Frame < 120
+{
+    Physics Set_Velocity Actor 5 (Physics Get Actor Velocity_Y) 0
+    Physics Step 0.016666667
+    Set_Var Frame (Add Var Frame 1)
+}
+Set_Var HitX (Physics Get Actor Position_X)
+Print "PHYSICS_WALL_X"
+Print Var HitX
+If Var HitX < 2.3 { Print "PHYSICS_WALL_FAIL" Done }
+If Var HitX > 2.8 { Print "PHYSICS_WALL_FAIL" Done }
+If (Physics Touching Actor Wall) != 1 { Print "PHYSICS_WALL_CONTACT_FAIL" Done }
+Print "PHYSICS_WALL_COLLISION_PASS"
+Physics Release Actor
+Physics Release Wall
+Physics Release Floor
+Print "ANDROID_JOLT_PHYSICS_PASS"
+Done
