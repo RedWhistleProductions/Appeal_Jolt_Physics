@@ -326,6 +326,12 @@ extern "C" void Set(std::string n, std::string key, std::string value) {
     api.SetRestitution(b.Id, v);
   else if (key == "Gravity_Scale")
     api.SetGravityFactor(b.Id, v);
+  else if (key == "Rotation_X") {
+    // Degrees, for static slopes. Set once before simulation.
+    constexpr float radians = 0.017453292519943295f;
+    api.SetRotation(b.Id, Quat::sRotation(Vec3::sAxisX(), v * radians),
+                    EActivation::DontActivate);
+  }
   else if (key == "Bullet")
     api.SetMotionQuality(b.Id, v != 0 ? EMotionQuality::LinearCast
                                       : EMotionQuality::Discrete);
